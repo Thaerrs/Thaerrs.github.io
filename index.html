@@ -1,1 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incolis?</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
+    <section class="hero">
+        <div class="container">
+            <img src="avatar.jpg" alt="Аватар" class="avatar">
+            
+            <h1>Incolis?</h1>
+
+            <div class="discord-card">
+                <div class="discord-header">
+                    <span id="dc-dot" class="status-dot offline"></span>
+                    <span id="dc-status-text">Discord не подключен</span>
+                </div>
+                <p id="dc-activity" class="discord-activity">Нет активной игры или музыки</p>
+            </div>
+
+            <div class="social-links">
+                <a href="https://t.me" target="_blank" class="btn">Telegram: @incoldx</a>
+                <button onclick="copyDiscord('incolis', this)" class="btn btn-copy">Discord: incolis</button>
+                <a href="https://steamcommunity.com/id/skyterra1n" target="_blank" class="btn">Steam</a>
+                <a href="https://github.com/Thaerrs" target="_blank" class="btn">GitHub</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="hobbies-section">
+        <div class="container">
+            <h2>Увлечения</h2>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3>🎮 Игры</h3>
+                    <div class="tags">
+                        <span>Dota 2</span>
+                        <span>Fahrenheit: Indigo Prophecy</span>
+                        <span>The Elder Scrolls V: Skyrim</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🎧 Музыка</h3>
+                    <div class="tags">
+                        <span>Ambient</span>
+                        <span>Underground-POP</span>
+                        <span>Medved</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>💻 Интересы</h3>
+                    <div class="tags">
+                        <span>C#, HTML + CSS</span>
+                        <span>Music</span>
+                        <span>Games</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function copyDiscord(username, buttonElement) {
+            navigator.clipboard.writeText(username);
+            const originalText = buttonElement.textContent;
+            buttonElement.textContent = "Скопировано!";
+            buttonElement.classList.add("copied");
+            
+            setTimeout(() => {
+                buttonElement.textContent = originalText;
+                buttonElement.classList.remove("copied");
+            }, 2000);
+        }
+
+        const DISCORD_ID = "914060184781996062";
+
+        async function updateDiscordStatus() {
+            if (DISCORD_ID === "914060184781996062") return;
+
+            try {
+                const response = await fetch(`https://lanyard.rest{DISCORD_ID}`);
+                const json = await response.json();
+                if (!json.success) return;
+
+                const data = json.data;
+                const dot = document.getElementById("dc-dot");
+                const statusText = document.getElementById("dc-status-text");
+                const activityText = document.getElementById("dc-activity");
+
+                const statusMap = {
+                    online: "В сети",
+                    idle: "Не активен",
+                    dnd: "Не беспокоить",
+                    offline: "Не в сети"
+                };
+
+                dot.className = `status-dot ${data.discord_status}`;
+                statusText.textContent = statusMap[data.discord_status] || "Не в сети";
+
+                const game = data.activities.find(act => act.type === 0);
+                if (data.listening_to_spotify && data.spotify) {
+                    activityText.textContent = `🎵 Слушает: ${data.spotify.song} — ${data.spotify.artist}`;
+                } else if (game) {
+                    activityText.textContent = `🎮 Играет в: ${game.name}`;
+                } else {
+                    activityText.textContent = "Сейчас без активности";
+                }
+            } catch (error) {
+                console.log("Ошибка Discord:", error);
+            }
+        }
+
+        updateDiscordStatus();
+        setInterval(updateDiscordStatus, 15000);
+    </script>
+
+</body>
+</html>
