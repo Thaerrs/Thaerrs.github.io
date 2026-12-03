@@ -8,13 +8,22 @@
 </head>
 <body>
 
-    <section class="hero">
-        <div class="container">
-            <img src="avatar.jpg" alt="Аватар" class="avatar">
-            
-            <h1>Incolis?</h1>
+    <div class="aurora-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+    <div id="cursor-glow"></div>
+    <canvas id="snow-canvas"></canvas>
 
-            <div class="discord-card">
+    <section class="hero">
+        <div class="container fade-in">
+            <div class="avatar-wrapper">
+                <img id="dc-avatar" src="avatar.jpg" alt="Аватар" class="avatar">
+            </div>
+            
+            <h1 class="gradient-text">Incolis?</h1>
+
+            <div class="discord-card glass">
                 <div class="discord-header">
                     <span id="dc-dot" class="status-dot offline"></span>
                     <span id="dc-status-text">Discord не подключен</span>
@@ -23,48 +32,65 @@
             </div>
 
             <div class="social-links">
-                <a href="https://t.me" target="_blank" class="btn">Telegram: @incoldx</a>
-                <button onclick="copyDiscord('incolis', this)" class="btn btn-copy">Discord: incolis</button>
-                <a href="https://steamcommunity.com/id/skyterra1n" target="_blank" class="btn">Steam</a>
-                <a href="https://github.com/Thaerrs" target="_blank" class="btn">GitHub</a>
+                <a href="https://t.me" target="_blank" class="btn glass">Telegram: @incoldx</a>
+                <button onclick="copyDiscord('incolis', this)" class="btn glass btn-copy">Discord: incolis</button>
+                <a href="https://steamcommunity.com" target="_blank" class="btn glass">Steam</a>
+                <a href="https://github.com" target="_blank" class="btn glass">GitHub</a>
             </div>
         </div>
     </section>
 
     <section class="hobbies-section">
         <div class="container">
-            <h2>Увлечения</h2>
+            <h2 class="section-title">Увлечения</h2>
             
             <div class="grid">
-                <div class="card">
+                <div class="card glass">
                     <h3>🎮 Игры</h3>
                     <div class="tags">
+                        <span>CS2</span>
+                        <span>Minecraft</span>
                         <span>Dota 2</span>
-                        <span>Fahrenheit: Indigo Prophecy</span>
-                        <span>The Elder Scrolls V: Skyrim</span>
                     </div>
                 </div>
 
-                <div class="card">
+                <div class="card glass">
                     <h3>🎧 Музыка</h3>
                     <div class="tags">
-                        <span>Ambient</span>
-                        <span>Underground-POP</span>
-                        <span>Medved</span>
+                        <span>Phonk</span>
+                        <span>Synthwave</span>
+                        <span>Rock</span>
                     </div>
                 </div>
 
-                <div class="card">
+                <div class="card glass">
                     <h3>💻 Интересы</h3>
                     <div class="tags">
-                        <span>C#, HTML + CSS</span>
-                        <span>Music</span>
-                        <span>Games</span>
+                        <span>HTML & CSS</span>
+                        <span>Discord</span>
+                        <span>Сборка ПК</span>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+
+    <div class="player-wrapper">
+        <div id="music-player" class="music-player glass">
+            <button id="play-pause-btn" class="player-btn">▶</button>
+            <div class="track-info">
+                <span class="track-label">Сейчас играет</span>
+                <span id="track-title" class="track-name">Твой любимый трек — Исполнитель</span>
+            </div>
+            <div class="equalizer">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <audio id="bg-audio" src="music.mp3" loop></audio>
+        </div>
+    </div>
 
     <script>
         function copyDiscord(username, buttonElement) {
@@ -79,10 +105,10 @@
             }, 2000);
         }
 
-        const DISCORD_ID = "914060184781996062";
+        const DISCORD_ID = "ВСТАВЬ_СЮДА_СВОЙ_DISCORD_ID";
 
         async function updateDiscordStatus() {
-            if (DISCORD_ID === "914060184781996062") return;
+            if (DISCORD_ID === "ВСТАВЬ_СЮДА_СВОЙ_DISCORD_ID") return;
 
             try {
                 const response = await fetch(`https://lanyard.rest{DISCORD_ID}`);
@@ -93,6 +119,13 @@
                 const dot = document.getElementById("dc-dot");
                 const statusText = document.getElementById("dc-status-text");
                 const activityText = document.getElementById("dc-activity");
+                const avatarImg = document.getElementById("dc-avatar");
+
+                if (data.discord_user && data.discord_user.avatar) {
+                    const avatarHash = data.discord_user.avatar;
+                    const ext = avatarHash.startsWith("a_") ? "gif" : "png";
+                    avatarImg.src = `https://discordapp.com{DISCORD_ID}/${avatarHash}.${ext}?size=256`;
+                }
 
                 const statusMap = {
                     online: "В сети",
@@ -113,12 +146,89 @@
                     activityText.textContent = "Сейчас без активности";
                 }
             } catch (error) {
-                console.log("Ошибка Discord:", error);
+                console.log(error);
             }
         }
 
         updateDiscordStatus();
         setInterval(updateDiscordStatus, 15000);
+
+        const audio = document.getElementById("bg-audio");
+        const playBtn = document.getElementById("play-pause-btn");
+        const playerBox = document.getElementById("music-player");
+        audio.volume = 0.35;
+
+        function togglePlay() {
+            if (audio.paused) {
+                audio.play().then(() => {
+                    playBtn.textContent = "⏸";
+                    playerBox.classList.add("playing");
+                }).catch(() => {});
+            } else {
+                audio.pause();
+                playBtn.textContent = "▶";
+                playerBox.classList.remove("playing");
+            }
+        }
+
+        playBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            togglePlay();
+        });
+
+        document.body.addEventListener("click", function startMusicOnce() {
+            if (audio.paused) {
+                togglePlay();
+            }
+            document.body.removeEventListener("click", startMusicOnce);
+        });
+
+        const cursorGlow = document.getElementById("cursor-glow");
+        document.addEventListener("mousemove", (e) => {
+            cursorGlow.style.left = e.clientX + "px";
+            cursorGlow.style.top = e.clientY + "px";
+        });
+
+        const canvas = document.getElementById("snow-canvas");
+        const ctx = canvas.getContext("2d");
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener("resize", () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const snowflakes = Array.from({ length: 85 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: Math.random() * 2.4 + 0.8,
+            speedY: Math.random() * 1.1 + 0.3,
+            speedX: Math.random() * 0.6 - 0.3,
+            opacity: Math.random() * 0.55 + 0.15
+        }));
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, width, height);
+            snowflakes.forEach(flake => {
+                ctx.beginPath();
+                ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                ctx.fill();
+
+                flake.y += flake.speedY;
+                flake.x += flake.speedX;
+
+                if (flake.y > height) {
+                    flake.y = -5;
+                    flake.x = Math.random() * width;
+                }
+                if (flake.x > width) flake.x = 0;
+                if (flake.x < 0) flake.x = width;
+            });
+            requestAnimationFrame(drawSnow);
+        }
+        drawSnow();
     </script>
 
 </body>
